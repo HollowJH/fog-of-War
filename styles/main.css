@@ -159,3 +159,19 @@ kbd {
     font-family: monospace;
     font-size: 0.75rem;
 }
+
+/* Canvas cursor feedback */
+#game-canvas {
+    cursor: crosshair;
+}
+
+/* Button feedback */
+button:active {
+    transform: scale(0.98);
+}
+
+/* Selected map button */
+[data-map].active {
+    background: var(--accent);
+    color: #000;
+}
