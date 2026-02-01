@@ -39,10 +39,11 @@ export function generateRandomMaze(fogSystem, width = 31, height = 21) {
     width = width % 2 === 0 ? width + 1 : width;
     height = height % 2 === 0 ? height + 1 : height;
 
-    // Resize fog system
+    // Resize fog system and clear existing state
     fogSystem.width = width;
     fogSystem.height = height;
     fogSystem.initializeArrays();
+    fogSystem.lightSources = [];
 
     // Fill with walls
     for (let y = 0; y < height; y++) {
