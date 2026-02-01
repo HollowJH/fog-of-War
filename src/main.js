@@ -1,7 +1,7 @@
 // main.js - Fog of War Demo Entry Point
 // Initializes and connects all systems
 
-import { FogOfWarSystem, FogMode, TileType, EntityType } from './core/FogOfWarSystem.js';
+import { FogOfWarSystem, FogMode, TileType, EntityType, AwarenessState } from './core/FogOfWarSystem.js';
 import { CanvasRenderer } from './renderer/CanvasRenderer.js';
 import { loadPredefinedMap, generateRandomMaze } from './core/MapGenerator.js';
 
@@ -47,13 +47,36 @@ renderer.resize();
 
 function updateDetectionStatus() {
     const statusEl = document.getElementById('detection-status');
+    const barEl = document.getElementById('awareness-bar');
     const span = statusEl.querySelector('span');
-    if (fog.isPlayerDetected()) {
-        span.textContent = 'DETECTED!';
-        span.className = 'status-detected';
-    } else {
-        span.textContent = 'HIDDEN';
-        span.className = 'status-safe';
+    const state = fog.getOverallAwarenessState();
+    const awareness = fog.getMaxAwareness();
+
+    // Update the awareness bar width and color
+    barEl.style.width = awareness + '%';
+    barEl.className = 'awareness-bar';
+
+    // Update status text and bar level based on awareness state
+    switch (state) {
+        case AwarenessState.DETECTED:
+            span.textContent = 'DETECTED!';
+            span.className = 'status-detected';
+            barEl.classList.add('level-detected');
+            break;
+        case AwarenessState.ALERT:
+            span.textContent = 'ALERT';
+            span.className = 'status-alert';
+            barEl.classList.add('level-alert');
+            break;
+        case AwarenessState.SUSPICIOUS:
+            span.textContent = 'SUSPICIOUS';
+            span.className = 'status-suspicious';
+            barEl.classList.add('level-suspicious');
+            break;
+        default:
+            span.textContent = 'HIDDEN';
+            span.className = 'status-safe';
+            barEl.classList.add('level-hidden');
     }
 }
 

@@ -48,3 +48,4 @@ _No enhancements in progress_
 - [x] Map size selector (Small/Medium/Large)
 - [x] Variable vision radius per entity (light type presets: Torch/Lantern/Campfire)
 - [x] Enemy vision system (Guard/Scout/Sentry with detection)
+- [x] Gradual awareness/detection system (HIDDEN → SUSPICIOUS → ALERT → DETECTED)

@@ -37,6 +37,21 @@ export const EntityVision = {
     [EntityType.SENTRY]: 9
 };
 
+// Awareness states for gradual detection
+export const AwarenessState = {
+    UNAWARE: 'unaware',       // 0-30: No idea player is there
+    SUSPICIOUS: 'suspicious', // 30-70: Something's off, investigating
+    ALERT: 'alert',           // 70-99: Almost certain, actively searching
+    DETECTED: 'detected'      // 100: Full detection
+};
+
+// Awareness thresholds
+export const AwarenessThreshold = {
+    SUSPICIOUS: 30,
+    ALERT: 70,
+    DETECTED: 100
+};
+
 export class FogOfWarSystem {
     constructor(width, height) {
         this.width = width;
@@ -55,10 +70,19 @@ export class FogOfWarSystem {
 
         this.playerPos = { x: 1, y: 1 };
         this.lightSources = [];  // Array of {x, y, radius}
-        this.enemies = [];       // Array of {x, y, type, visionRadius, id}
+        this.enemies = [];       // Array of {x, y, type, visionRadius, id, awareness}
         this.enemyIdCounter = 0;
-        this.playerDetected = false;  // True if any enemy can see player
-        this.detectingEnemies = [];   // List of enemy IDs that can see player
+        this.playerDetected = false;  // True if any enemy has full awareness
+        this.detectingEnemies = [];   // List of enemy IDs with full awareness
+        this.maxAwareness = 0;        // Highest awareness level among all enemies
+
+        // Detection configuration
+        this.detectionConfig = {
+            baseGainRate: 15,     // Base awareness gain per update when visible
+            closeRangeMultiplier: 3,  // Multiplier when very close (within 2 tiles)
+            decayRate: 8,         // Awareness decay per update when not visible
+            instantDetectRange: 1 // Tiles away for instant detection (adjacent)
+        };
 
         this.initializeArrays();
     }
@@ -150,7 +174,9 @@ export class FogOfWarSystem {
                 x,
                 y,
                 type,
-                visionRadius: EntityVision[type] || 5
+                visionRadius: EntityVision[type] || 5,
+                awareness: 0,  // 0-100 awareness of player
+                awarenessState: AwarenessState.UNAWARE
             };
             this.enemies.push(enemy);
             return enemy;
@@ -180,6 +206,7 @@ export class FogOfWarSystem {
         this.enemies = [];
         this.playerDetected = false;
         this.detectingEnemies = [];
+        this.maxAwareness = 0;
     }
 
     getEnemyAt(x, y) {
@@ -233,19 +260,104 @@ export class FogOfWarSystem {
     }
 
     /**
-     * Update detection state - call after player moves
+     * Calculate distance from enemy to player
+     */
+    getDistanceToPlayer(enemy) {
+        const dx = this.playerPos.x - enemy.x;
+        const dy = this.playerPos.y - enemy.y;
+        return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    /**
+     * Update awareness for a single enemy based on visibility
+     */
+    updateEnemyAwareness(enemy) {
+        const canSee = this.canEnemySeePlayer(enemy);
+        const distance = this.getDistanceToPlayer(enemy);
+        const config = this.detectionConfig;
+
+        if (canSee) {
+            // Instant detection if adjacent
+            if (distance <= config.instantDetectRange) {
+                enemy.awareness = 100;
+            } else {
+                // Calculate awareness gain based on distance
+                let gainRate = config.baseGainRate;
+
+                // Close range increases detection speed
+                if (distance <= 2) {
+                    gainRate *= config.closeRangeMultiplier;
+                } else {
+                    // Farther = slower detection (inverse relationship)
+                    const distanceFactor = 1 - (distance / enemy.visionRadius) * 0.5;
+                    gainRate *= Math.max(0.3, distanceFactor);
+                }
+
+                enemy.awareness = Math.min(100, enemy.awareness + gainRate);
+            }
+        } else {
+            // Decay awareness when player not visible
+            enemy.awareness = Math.max(0, enemy.awareness - config.decayRate);
+        }
+
+        // Update awareness state based on thresholds
+        if (enemy.awareness >= AwarenessThreshold.DETECTED) {
+            enemy.awarenessState = AwarenessState.DETECTED;
+        } else if (enemy.awareness >= AwarenessThreshold.ALERT) {
+            enemy.awarenessState = AwarenessState.ALERT;
+        } else if (enemy.awareness >= AwarenessThreshold.SUSPICIOUS) {
+            enemy.awarenessState = AwarenessState.SUSPICIOUS;
+        } else {
+            enemy.awarenessState = AwarenessState.UNAWARE;
+        }
+
+        return enemy.awarenessState;
+    }
+
+    /**
+     * Update detection state for all enemies - call after player moves
      */
     updateDetection() {
         this.detectingEnemies = [];
+        this.maxAwareness = 0;
 
         for (const enemy of this.enemies) {
-            if (this.canEnemySeePlayer(enemy)) {
+            this.updateEnemyAwareness(enemy);
+
+            // Track max awareness across all enemies
+            if (enemy.awareness > this.maxAwareness) {
+                this.maxAwareness = enemy.awareness;
+            }
+
+            // Track fully detected enemies
+            if (enemy.awarenessState === AwarenessState.DETECTED) {
                 this.detectingEnemies.push(enemy.id);
             }
         }
 
         this.playerDetected = this.detectingEnemies.length > 0;
         return this.playerDetected;
+    }
+
+    /**
+     * Get the overall awareness state (highest among all enemies)
+     */
+    getOverallAwarenessState() {
+        if (this.maxAwareness >= AwarenessThreshold.DETECTED) {
+            return AwarenessState.DETECTED;
+        } else if (this.maxAwareness >= AwarenessThreshold.ALERT) {
+            return AwarenessState.ALERT;
+        } else if (this.maxAwareness >= AwarenessThreshold.SUSPICIOUS) {
+            return AwarenessState.SUSPICIOUS;
+        }
+        return AwarenessState.UNAWARE;
+    }
+
+    /**
+     * Get the max awareness percentage (0-100)
+     */
+    getMaxAwareness() {
+        return this.maxAwareness;
     }
 
     /**

@@ -204,6 +204,38 @@ button:active {
     padding: 0.15rem 0;
 }
 
+/* Awareness meter */
+.awareness-meter {
+    height: 8px;
+    background: var(--bg-dark);
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+    overflow: hidden;
+}
+
+.awareness-bar {
+    height: 100%;
+    width: 0%;
+    transition: width 0.15s ease-out, background-color 0.15s ease-out;
+    border-radius: 4px;
+}
+
+.awareness-bar.level-hidden {
+    background: #4a9;
+}
+
+.awareness-bar.level-suspicious {
+    background: #cc0;
+}
+
+.awareness-bar.level-alert {
+    background: #f80;
+}
+
+.awareness-bar.level-detected {
+    background: #f44;
+}
+
 /* Detection status indicator */
 .detection-status {
     text-align: center;
@@ -218,9 +250,24 @@ button:active {
     color: #4a9;
 }
 
+.status-suspicious {
+    color: #cc0;
+    animation: pulse-warning 1s ease-in-out infinite alternate;
+}
+
+.status-alert {
+    color: #f80;
+    animation: pulse-warning 0.7s ease-in-out infinite alternate;
+}
+
 .status-detected {
     color: #f44;
     animation: pulse-alert 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes pulse-warning {
+    from { opacity: 0.8; }
+    to { opacity: 1; }
 }
 
 @keyframes pulse-alert {
