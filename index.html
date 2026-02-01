@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fog of War Demo</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <div class="app">
+        <main class="game-area">
+            <canvas id="game-canvas"></canvas>
+        </main>
+        <aside class="control-panel">
+            <header class="panel-header">
+                <h1>Fog of War Demo</h1>
+                <p class="tagline">A renderer-agnostic fog of war engine demonstrating ray casting, line-of-sight calculation, and modular architecture.</p>
+            </header>
+            <section class="panel-section">
+                <h2>Mode</h2>
+                <label class="radio-label">
+                    <input type="radio" name="fog-mode" value="exploration">
+                    <span>Exploration (permanent reveal)</span>
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="fog-mode" value="dynamic" checked>
+                    <span>Dynamic (line-of-sight)</span>
+                </label>
+            </section>
+            <section class="panel-section">
+                <h2>Vision</h2>
+                <label class="slider-label">
+                    <span>Radius: <output id="radius-value">6</output></span>
+                    <input type="range" id="vision-radius" min="2" max="12" value="6">
+                </label>
+                <label class="slider-label">
+                    <span>Falloff: <output id="falloff-value">0.3</output></span>
+                    <input type="range" id="vision-falloff" min="0" max="1" step="0.1" value="0.3">
+                </label>
+            </section>
+            <section class="panel-section">
+                <h2>Map</h2>
+                <div class="button-group">
+                    <button data-map="corridors">Corridors</button>
+                    <button data-map="open">Open Room</button>
+                    <button data-map="dungeon">Dungeon</button>
+                </div>
+                <button id="generate-random" class="full-width">Generate Random</button>
+            </section>
+            <section class="panel-section">
+                <h2>Tools</h2>
+                <div class="button-group">
+                    <button data-tool="light" class="tool-btn active">Place Light</button>
+                    <button data-tool="wall" class="tool-btn">Toggle Wall</button>
+                </div>
+                <div class="button-group">
+                    <button id="clear-lights">Clear Lights</button>
+                    <button id="reset-map">Reset Map</button>
+                </div>
+            </section>
+            <section class="panel-section controls-help">
+                <h2>Controls</h2>
+                <p><kbd>WASD</kbd> / <kbd>Arrow keys</kbd> — Move</p>
+                <p><kbd>Click</kbd> — Use selected tool</p>
+            </section>
+        </aside>
+    </div>
+    <script type="module" src="src/main.js"></script>
+</body>
+</html>
