@@ -160,12 +160,25 @@ export class CanvasRenderer {
         const glowRadius = radius * this.tileSize * 0.3 * flicker;
         const glowAlpha = 0.3 * flicker;
 
+        // Color based on radius: small=orange, medium=golden, large=warm red
+        let r = 255, g = 170, b = 0;
+        if (radius <= 3) {
+            // Torch: bright orange
+            r = 255; g = 120; b = 30;
+        } else if (radius <= 5) {
+            // Lantern: golden yellow
+            r = 255; g = 200; b = 50;
+        } else {
+            // Campfire: warm red-orange
+            r = 255; g = 100; b = 20;
+        }
+
         const gradient = this.ctx.createRadialGradient(
             centerX, centerY, 0,
             centerX, centerY, glowRadius
         );
-        gradient.addColorStop(0, `rgba(255, 170, 0, ${glowAlpha})`);
-        gradient.addColorStop(1, 'rgba(255, 170, 0, 0)');
+        gradient.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${glowAlpha})`);
+        gradient.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
 
         this.ctx.fillStyle = gradient;
         this.ctx.fillRect(

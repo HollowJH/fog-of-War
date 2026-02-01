@@ -23,6 +23,14 @@ const mapSizes = [
 ];
 let selectedMapSize = 1; // Default to medium
 
+// Light type presets
+const lightTypes = {
+    torch: { radius: 3, color: '#ff6600' },
+    lantern: { radius: 5, color: '#ffaa00' },
+    campfire: { radius: 7, color: '#ff4400' }
+};
+let selectedLightType = 'torch';
+
 // Load initial map
 loadPredefinedMap(fog, 'corridors');
 renderer.resize();
@@ -71,7 +79,8 @@ canvas.addEventListener('click', (e) => {
         if (existing) {
             fog.removeLight(tile.x, tile.y);
         } else if (fog.getTile(tile.x, tile.y) !== TileType.WALL) {
-            fog.addLight(tile.x, tile.y, 4);
+            const lightConfig = lightTypes[selectedLightType];
+            fog.addLight(tile.x, tile.y, lightConfig.radius);
         }
         fog.updateVisibility();
         needsRender = true;
@@ -154,6 +163,13 @@ document.querySelectorAll('.tool-btn').forEach(btn => {
         document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
         e.target.classList.add('active');
         currentTool = e.target.dataset.tool;
+    });
+});
+
+// Light type radio buttons
+document.querySelectorAll('input[name="light-type"]').forEach(radio => {
+    radio.addEventListener('change', (e) => {
+        selectedLightType = e.target.value;
     });
 });
 

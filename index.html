@@ -57,6 +57,20 @@
                     <button data-tool="light" class="tool-btn active">Place Light</button>
                     <button data-tool="wall" class="tool-btn">Toggle Wall</button>
                 </div>
+                <div class="light-types">
+                    <label class="radio-label">
+                        <input type="radio" name="light-type" value="torch" checked>
+                        <span>Torch (r=3)</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="light-type" value="lantern">
+                        <span>Lantern (r=5)</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="light-type" value="campfire">
+                        <span>Campfire (r=7)</span>
+                    </label>
+                </div>
                 <div class="button-group">
                     <button id="clear-lights">Clear Lights</button>
                     <button id="reset-map">Reset Map</button>

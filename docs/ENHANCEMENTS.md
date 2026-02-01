@@ -10,7 +10,6 @@ _No enhancements in progress_
 
 ### Algorithm Enhancements
 - [ ] DDA Ray Casting (smoother than Bresenham)
-- [ ] Variable vision radius per entity
 - [ ] Vision shapes (cone/directional)
 - [ ] Team/shared vision
 
@@ -48,3 +47,4 @@ _No enhancements in progress_
 - [x] Flickering torch animation
 - [x] "How It Works" ray visualization toggle
 - [x] Map size selector (Small/Medium/Large)
+- [x] Variable vision radius per entity (light type presets: Torch/Lantern/Campfire)
