@@ -68,6 +68,38 @@ export class CanvasRenderer {
         };
     }
 
+    /**
+     * Get combined light influence and flicker for a tile
+     * Returns { intensity: 0-1, flicker: 0.7-1.0 } or null if no light influence
+     */
+    getLightInfluence(tileX, tileY) {
+        const fog = this.fogSystem;
+        let maxInfluence = 0;
+        let dominantLight = null;
+
+        for (const light of fog.lightSources) {
+            const dx = tileX - light.x;
+            const dy = tileY - light.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist <= light.radius) {
+                const influence = 1 - (dist / light.radius);
+                if (influence > maxInfluence) {
+                    maxInfluence = influence;
+                    dominantLight = light;
+                }
+            }
+        }
+
+        if (dominantLight && maxInfluence > 0) {
+            return {
+                intensity: maxInfluence,
+                flicker: this.getFlickerIntensity(dominantLight.x, dominantLight.y)
+            };
+        }
+        return null;
+    }
+
     drawTile(x, y, state) {
         const pos = this.getTilePos(x, y);
         const size = this.tileSize;
@@ -78,6 +110,17 @@ export class CanvasRenderer {
             ? this.colors.wall
             : this.colors.floor;
         ctx.fillRect(pos.x, pos.y, size, size);
+
+        // Apply pulsing warm glow for tiles near light sources
+        if (state.visibility > 0 && state.content !== TileType.WALL) {
+            const lightInfluence = this.getLightInfluence(x, y);
+            if (lightInfluence) {
+                // Warm orange glow that pulses with the light
+                const glowAlpha = lightInfluence.intensity * 0.15 * lightInfluence.flicker;
+                ctx.fillStyle = `rgba(255, 150, 50, ${glowAlpha})`;
+                ctx.fillRect(pos.x, pos.y, size, size);
+            }
+        }
 
         // Draw content character
         if (state.visibility > 0 || state.remembered) {
