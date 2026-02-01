@@ -175,3 +175,18 @@ button:active {
     background: var(--accent);
     color: #000;
 }
+
+/* Checkbox label styling */
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.checkbox-label input {
+    accent-color: var(--accent);
+    width: 1rem;
+    height: 1rem;
+}

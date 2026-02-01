@@ -154,17 +154,29 @@ document.getElementById('reset-map').addEventListener('click', () => {
     needsRender = true;
 });
 
+// Debug: Show rays checkbox
+document.getElementById('show-rays').addEventListener('change', (e) => {
+    renderer.setShowRays(e.target.checked);
+    needsRender = true;
+});
+
 // ============ Render Loop ============
 
-function gameLoop() {
-    if (needsRender) {
-        renderer.render();
+// Animation state - always render when lights exist for flicker effect, or rays shown
+function shouldAnimate() {
+    return fog.lightSources.length > 0 || renderer.showRays;
+}
+
+function gameLoop(timestamp) {
+    // Always render if animating (flicker/rays) or if state changed
+    if (needsRender || shouldAnimate()) {
+        renderer.render(timestamp);
         needsRender = false;
     }
     requestAnimationFrame(gameLoop);
 }
 
 // Start the loop
-gameLoop();
+requestAnimationFrame(gameLoop);
 
 console.log('Fog of War Demo ready!');

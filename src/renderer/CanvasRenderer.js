@@ -33,6 +33,14 @@ export class CanvasRenderer {
             light: '☀'
         };
 
+        // Animation state
+        this.animationTime = 0;
+        this.flickerEnabled = true;
+        this.lightPhases = new Map(); // Random phase offset per light
+
+        // Debug visualization
+        this.showRays = false;
+
         this.resize();
     }
 
@@ -116,17 +124,47 @@ export class CanvasRenderer {
         }
     }
 
+    /**
+     * Get flicker intensity for a light source (0.7 to 1.0 range)
+     */
+    getFlickerIntensity(lightX, lightY) {
+        if (!this.flickerEnabled) return 1.0;
+
+        const key = `${lightX},${lightY}`;
+        if (!this.lightPhases.has(key)) {
+            // Random phase and speed per light for natural feel
+            this.lightPhases.set(key, {
+                phase: Math.random() * Math.PI * 2,
+                speed: 2 + Math.random() * 2,
+                secondary: Math.random() * Math.PI * 2
+            });
+        }
+
+        const params = this.lightPhases.get(key);
+        // Combine two sine waves for more organic flicker
+        const primary = Math.sin(this.animationTime * params.speed + params.phase);
+        const secondary = Math.sin(this.animationTime * params.speed * 1.7 + params.secondary) * 0.3;
+        const combined = (primary + secondary) / 1.3;
+
+        // Map from -1..1 to 0.7..1.0
+        return 0.85 + combined * 0.15;
+    }
+
     drawLightGlow(x, y, radius) {
         const pos = this.getTilePos(x, y);
         const centerX = pos.x + this.tileSize / 2;
         const centerY = pos.y + this.tileSize / 2;
-        const glowRadius = radius * this.tileSize * 0.3;
+
+        // Apply flicker to glow radius and intensity
+        const flicker = this.getFlickerIntensity(x, y);
+        const glowRadius = radius * this.tileSize * 0.3 * flicker;
+        const glowAlpha = 0.3 * flicker;
 
         const gradient = this.ctx.createRadialGradient(
             centerX, centerY, 0,
             centerX, centerY, glowRadius
         );
-        gradient.addColorStop(0, 'rgba(255, 170, 0, 0.3)');
+        gradient.addColorStop(0, `rgba(255, 170, 0, ${glowAlpha})`);
         gradient.addColorStop(1, 'rgba(255, 170, 0, 0)');
 
         this.ctx.fillStyle = gradient;
@@ -138,7 +176,10 @@ export class CanvasRenderer {
         );
     }
 
-    render() {
+    render(timestamp = 0) {
+        // Update animation time (convert ms to seconds)
+        this.animationTime = timestamp / 1000;
+
         const ctx = this.ctx;
         const fog = this.fogSystem;
 
@@ -161,5 +202,69 @@ export class CanvasRenderer {
                 this.drawLightGlow(light.x, light.y, light.radius);
             }
         }
+
+        // Draw debug ray visualization if enabled
+        if (this.showRays) {
+            this.drawRayVisualization();
+        }
+    }
+
+    /**
+     * Draw debug visualization showing rays from player
+     */
+    drawRayVisualization() {
+        const ctx = this.ctx;
+        const fog = this.fogSystem;
+        const playerX = fog.playerPos.x;
+        const playerY = fog.playerPos.y;
+        const radius = fog.visionRadius;
+
+        const playerPos = this.getTilePos(playerX, playerY);
+        const playerCenterX = playerPos.x + this.tileSize / 2;
+        const playerCenterY = playerPos.y + this.tileSize / 2;
+
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 0.4;
+
+        // Draw rays to tiles in radius
+        for (let dy = -radius; dy <= radius; dy++) {
+            for (let dx = -radius; dx <= radius; dx++) {
+                if (dx * dx + dy * dy > radius * radius) continue;
+
+                const tx = playerX + dx;
+                const ty = playerY + dy;
+
+                if (!fog.isInBounds(tx, ty)) continue;
+                if (dx === 0 && dy === 0) continue;
+
+                const tilePos = this.getTilePos(tx, ty);
+                const tileCenterX = tilePos.x + this.tileSize / 2;
+                const tileCenterY = tilePos.y + this.tileSize / 2;
+
+                const state = fog.getTileState(tx, ty);
+
+                // Green for visible, red for blocked
+                if (state.visibilityState === 'visible' && state.visibility > 0) {
+                    ctx.strokeStyle = '#00ff00';
+                } else {
+                    ctx.strokeStyle = '#ff0000';
+                }
+
+                ctx.beginPath();
+                ctx.moveTo(playerCenterX, playerCenterY);
+                ctx.lineTo(tileCenterX, tileCenterY);
+                ctx.stroke();
+            }
+        }
+
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = 1;
+    }
+
+    /**
+     * Toggle ray visualization
+     */
+    setShowRays(show) {
+        this.showRays = show;
     }
 }
