@@ -1,6 +1,4 @@
-// Fog of War Demo - Main Entry Point
-// This file initializes and connects all systems
+import { FogOfWarSystem, FogMode, TileType } from './core/FogOfWarSystem.js';
 
-console.log('Fog of War Demo loading...');
-
-// TODO: Import and initialize systems
+const fog = new FogOfWarSystem(25, 25);
+console.log('FogOfWarSystem created:', fog.width, 'x', fog.height);
