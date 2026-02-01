@@ -1,7 +1,7 @@
 // main.js - Fog of War Demo Entry Point
 // Initializes and connects all systems
 
-import { FogOfWarSystem, FogMode, TileType } from './core/FogOfWarSystem.js';
+import { FogOfWarSystem, FogMode, TileType, EntityType } from './core/FogOfWarSystem.js';
 import { CanvasRenderer } from './renderer/CanvasRenderer.js';
 import { loadPredefinedMap, generateRandomMaze } from './core/MapGenerator.js';
 
@@ -31,9 +31,31 @@ const lightTypes = {
 };
 let selectedLightType = 'torch';
 
+// Enemy type presets
+const enemyTypes = {
+    guard: EntityType.GUARD,
+    scout: EntityType.SCOUT,
+    sentry: EntityType.SENTRY
+};
+let selectedEnemyType = 'guard';
+
 // Load initial map
 loadPredefinedMap(fog, 'corridors');
 renderer.resize();
+
+// ============ Detection Status ============
+
+function updateDetectionStatus() {
+    const statusEl = document.getElementById('detection-status');
+    const span = statusEl.querySelector('span');
+    if (fog.isPlayerDetected()) {
+        span.textContent = 'DETECTED!';
+        span.className = 'status-detected';
+    } else {
+        span.textContent = 'HIDDEN';
+        span.className = 'status-safe';
+    }
+}
 
 // ============ Keyboard Controls ============
 
@@ -58,6 +80,7 @@ document.addEventListener('keydown', (e) => {
         e.preventDefault();
         if (fog.movePlayerBy(move.dx, move.dy)) {
             fog.updateVisibility();
+            updateDetectionStatus();
             needsRender = true;
         }
     }
@@ -96,6 +119,19 @@ canvas.addEventListener('click', (e) => {
                 fog.setTile(tile.x, tile.y, TileType.WALL);
             }
             fog.updateVisibility();
+            needsRender = true;
+        }
+    } else if (currentTool === 'enemy') {
+        // Toggle enemy at position (not on player)
+        if (!(fog.playerPos.x === tile.x && fog.playerPos.y === tile.y)) {
+            const existing = fog.getEnemyAt(tile.x, tile.y);
+            if (existing) {
+                fog.removeEnemy(tile.x, tile.y);
+            } else if (fog.getTile(tile.x, tile.y) !== TileType.WALL) {
+                fog.addEnemy(tile.x, tile.y, enemyTypes[selectedEnemyType]);
+            }
+            fog.updateVisibility();
+            updateDetectionStatus();
             needsRender = true;
         }
     }
@@ -163,6 +199,12 @@ document.querySelectorAll('.tool-btn').forEach(btn => {
         document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
         e.target.classList.add('active');
         currentTool = e.target.dataset.tool;
+
+        // Show/hide tool-specific options
+        document.getElementById('light-options').style.display =
+            currentTool === 'light' ? 'block' : 'none';
+        document.getElementById('enemy-options').style.display =
+            currentTool === 'enemy' ? 'block' : 'none';
     });
 });
 
@@ -173,6 +215,13 @@ document.querySelectorAll('input[name="light-type"]').forEach(radio => {
     });
 });
 
+// Enemy type radio buttons
+document.querySelectorAll('input[name="enemy-type"]').forEach(radio => {
+    radio.addEventListener('change', (e) => {
+        selectedEnemyType = e.target.value;
+    });
+});
+
 // Clear lights button
 document.getElementById('clear-lights').addEventListener('click', () => {
     fog.clearLights();
@@ -180,10 +229,20 @@ document.getElementById('clear-lights').addEventListener('click', () => {
     needsRender = true;
 });
 
+// Clear enemies button
+document.getElementById('clear-enemies').addEventListener('click', () => {
+    fog.clearEnemies();
+    fog.updateVisibility();
+    updateDetectionStatus();
+    needsRender = true;
+});
+
 // Reset map button
 document.getElementById('reset-map').addEventListener('click', () => {
     fog.resetVisibility();
+    fog.clearEnemies();
     fog.updateVisibility();
+    updateDetectionStatus();
     needsRender = true;
 });
 
@@ -195,9 +254,9 @@ document.getElementById('show-rays').addEventListener('change', (e) => {
 
 // ============ Render Loop ============
 
-// Animation state - always render when lights exist for flicker effect, or rays shown
+// Animation state - always render when lights/enemies exist for visual effects
 function shouldAnimate() {
-    return fog.lightSources.length > 0 || renderer.showRays;
+    return fog.lightSources.length > 0 || fog.enemies.length > 0 || renderer.showRays;
 }
 
 function gameLoop(timestamp) {

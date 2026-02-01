@@ -192,14 +192,38 @@ button:active {
 }
 
 /* Light type selector */
-.light-types {
+.light-types, .enemy-types {
     background: var(--bg-dark);
     padding: 0.5rem;
     border-radius: 4px;
     margin: 0.5rem 0;
 }
 
-.light-types .radio-label {
+.light-types .radio-label, .enemy-types .radio-label {
     font-size: 0.85rem;
     padding: 0.15rem 0;
+}
+
+/* Detection status indicator */
+.detection-status {
+    text-align: center;
+    padding: 0.5rem;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+}
+
+.status-safe {
+    color: #4a9;
+}
+
+.status-detected {
+    color: #f44;
+    animation: pulse-alert 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes pulse-alert {
+    from { opacity: 0.7; }
+    to { opacity: 1; }
 }

@@ -20,6 +20,8 @@ export class CanvasRenderer {
             wall: '#4a4a5a',
             player: '#00ff88',
             light: '#ffaa00',
+            enemy: '#ff4444',
+            enemyVision: 'rgba(255, 80, 80, 0.15)',
             fogFull: 'rgba(0, 0, 0, 1)',
             fogRemembered: 'rgba(0, 0, 0, 0.7)',
             fogPartial: 'rgba(0, 0, 0, 0.5)'
@@ -30,7 +32,8 @@ export class CanvasRenderer {
             floor: '·',
             wall: '█',
             player: '@',
-            light: '☀'
+            light: '☀',
+            enemy: 'E'
         };
 
         // Animation state
@@ -40,6 +43,7 @@ export class CanvasRenderer {
 
         // Debug visualization
         this.showRays = false;
+        this.showEnemyVision = true;  // Show enemy vision cones
 
         this.resize();
     }
@@ -134,6 +138,9 @@ export class CanvasRenderer {
             if (state.isPlayer) {
                 char = this.chars.player;
                 color = this.colors.player;
+            } else if (state.enemy) {
+                char = this.chars.enemy;
+                color = this.colors.enemy;
             } else if (state.content === TileType.WALL) {
                 char = this.chars.wall;
                 color = this.colors.wall;
@@ -232,6 +239,38 @@ export class CanvasRenderer {
         );
     }
 
+    /**
+     * Draw enemy vision overlay for visible tiles
+     */
+    drawEnemyVision() {
+        if (!this.showEnemyVision) return;
+
+        const ctx = this.ctx;
+        const fog = this.fogSystem;
+
+        for (const enemy of fog.enemies) {
+            const visibleTiles = fog.getEnemyVisibleTiles(enemy);
+            const isDetecting = fog.detectingEnemies.includes(enemy.id);
+
+            for (const tile of visibleTiles) {
+                // Only show enemy vision if player can see that area
+                const state = fog.getTileState(tile.x, tile.y);
+                if (state.visibility > 0 || state.remembered) {
+                    const pos = this.getTilePos(tile.x, tile.y);
+
+                    // Brighter red if this enemy is detecting the player
+                    const alpha = isDetecting ? 0.25 : 0.12;
+                    ctx.fillStyle = `rgba(255, 60, 60, ${alpha * tile.visibility})`;
+                    ctx.fillRect(pos.x, pos.y, this.tileSize, this.tileSize);
+                }
+            }
+        }
+    }
+
+    setShowEnemyVision(show) {
+        this.showEnemyVision = show;
+    }
+
     render(timestamp = 0) {
         // Update animation time (convert ms to seconds)
         this.animationTime = timestamp / 1000;
@@ -258,6 +297,9 @@ export class CanvasRenderer {
                 this.drawLightGlow(light.x, light.y, light.radius);
             }
         }
+
+        // Draw enemy vision overlays
+        this.drawEnemyVision();
 
         // Draw debug ray visualization if enabled
         if (this.showRays) {

@@ -54,10 +54,11 @@
             <section class="panel-section">
                 <h2>Tools</h2>
                 <div class="button-group">
-                    <button data-tool="light" class="tool-btn active">Place Light</button>
-                    <button data-tool="wall" class="tool-btn">Toggle Wall</button>
+                    <button data-tool="light" class="tool-btn active">Light</button>
+                    <button data-tool="wall" class="tool-btn">Wall</button>
+                    <button data-tool="enemy" class="tool-btn">Enemy</button>
                 </div>
-                <div class="light-types">
+                <div class="light-types" id="light-options">
                     <label class="radio-label">
                         <input type="radio" name="light-type" value="torch" checked>
                         <span>Torch (r=3)</span>
@@ -71,9 +72,30 @@
                         <span>Campfire (r=7)</span>
                     </label>
                 </div>
+                <div class="enemy-types" id="enemy-options" style="display: none;">
+                    <label class="radio-label">
+                        <input type="radio" name="enemy-type" value="guard" checked>
+                        <span>Guard (r=5)</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="enemy-type" value="scout">
+                        <span>Scout (r=7)</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="enemy-type" value="sentry">
+                        <span>Sentry (r=9)</span>
+                    </label>
+                </div>
                 <div class="button-group">
                     <button id="clear-lights">Clear Lights</button>
-                    <button id="reset-map">Reset Map</button>
+                    <button id="clear-enemies">Clear Enemies</button>
+                </div>
+                <button id="reset-map" class="full-width">Reset Map</button>
+            </section>
+            <section class="panel-section" id="detection-panel">
+                <h2>Detection</h2>
+                <div class="detection-status" id="detection-status">
+                    <span class="status-safe">HIDDEN</span>
                 </div>
             </section>
             <section class="panel-section">

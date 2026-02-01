@@ -27,7 +27,6 @@ _No enhancements in progress_
 - [ ] WebGL renderer for large maps
 
 ### Maze Game Integration
-- [ ] Enemy vision (NPCs with sight)
 - [ ] Vision items (temporary radius boost)
 - [ ] Darkness mechanic (shrinking vision)
 - [ ] Noise/sound propagation system
@@ -48,3 +47,4 @@ _No enhancements in progress_
 - [x] "How It Works" ray visualization toggle
 - [x] Map size selector (Small/Medium/Large)
 - [x] Variable vision radius per entity (light type presets: Torch/Lantern/Campfire)
+- [x] Enemy vision system (Guard/Scout/Sentry with detection)
