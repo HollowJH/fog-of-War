@@ -2,24 +2,7 @@
 
 ## In Progress
 
-### Flickering Torch Animation
-**Status:** In Progress
-**Priority:** High (visual polish)
-**Description:** Light sources subtly pulse/flicker to add atmosphere
-**Implementation:**
-- Add time-based intensity variation to light sources
-- Use sine wave for smooth pulsing
-- Randomize phase per light for natural feel
-
-### "How It Works" Visualization
-**Status:** In Progress
-**Priority:** High (portfolio differentiator)
-**Description:** Toggle that shows rays being cast in real-time
-**Implementation:**
-- Add checkbox to UI to enable debug visualization
-- Draw rays from player to visible tiles
-- Color-code: green for visible, red for blocked
-- Show on hover or always when enabled
+_No enhancements in progress_
 
 ---
 
@@ -33,7 +16,6 @@
 
 ### UI/UX Improvements
 - [ ] Mobile/touch controls
-- [ ] Map size selector
 - [ ] Full documentation split-view
 
 ### Visual Polish
@@ -63,3 +45,6 @@
 - [x] Random maze generation
 - [x] Full UI controls
 - [x] Keyboard/mouse interaction
+- [x] Flickering torch animation
+- [x] "How It Works" ray visualization toggle
+- [x] Map size selector (Small/Medium/Large)

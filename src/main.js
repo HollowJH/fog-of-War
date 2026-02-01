@@ -15,6 +15,14 @@ const renderer = new CanvasRenderer(canvas, fog);
 let currentTool = 'light';
 let needsRender = true;
 
+// Map size options: [width, height]
+const mapSizes = [
+    { label: '21×15', width: 21, height: 15 },
+    { label: '31×21', width: 31, height: 21 },
+    { label: '41×31', width: 41, height: 31 }
+];
+let selectedMapSize = 1; // Default to medium
+
 // Load initial map
 loadPredefinedMap(fog, 'corridors');
 renderer.resize();
@@ -124,9 +132,18 @@ document.querySelectorAll('[data-map]').forEach(btn => {
     });
 });
 
+// Map size slider
+const sizeSlider = document.getElementById('map-size');
+const sizeOutput = document.getElementById('size-value');
+sizeSlider.addEventListener('input', (e) => {
+    selectedMapSize = parseInt(e.target.value);
+    sizeOutput.textContent = mapSizes[selectedMapSize].label;
+});
+
 // Random map button
 document.getElementById('generate-random').addEventListener('click', () => {
-    generateRandomMaze(fog, 31, 21);
+    const size = mapSizes[selectedMapSize];
+    generateRandomMaze(fog, size.width, size.height);
     renderer.resize();
     needsRender = true;
 });
